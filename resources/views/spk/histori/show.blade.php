@@ -39,7 +39,40 @@
                     </div>
                 </div>
 
-                @forelse($hasilPerMapel as $mapel => $hasil)
+                <!-- Filter Mata Pelajaran -->
+                <div class="mb-6 bg-white p-5 rounded-xl shadow-sm border border-gray-100 print:hidden flex flex-col sm:flex-row sm:items-end gap-4 justify-between">
+                    <form action="{{ route('histori.show') }}" method="GET" class="flex items-end gap-3 flex-1">
+                        <input type="hidden" name="periode" value="{{ $periode }}">
+                        <div class="flex-1 max-w-md">
+                            <label for="mapel" class="block text-sm font-bold text-gray-700 mb-1">Pilih Mata Pelajaran:</label>
+                            <select id="mapel" name="mapel" class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm py-2">
+                                <option value="">-- Silakan Pilih Mata Pelajaran --</option>
+                                @foreach($mapels as $mapelOption)
+                                    <option value="{{ $mapelOption }}" {{ (isset($selectedMapel) && $selectedMapel == $mapelOption) ? 'selected' : '' }}>{{ $mapelOption }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-lg shadow-sm font-medium text-sm flex items-center transition-colors">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            Tampilkan
+                        </button>
+                    </form>
+                </div>
+
+                @if(!isset($selectedMapel) || empty($selectedMapel))
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-xl border border-gray-100">
+                        <div class="px-6 py-16 text-center">
+                            <div class="mx-auto w-24 h-24 bg-indigo-50 rounded-full flex items-center justify-center mb-4">
+                                <svg class="h-12 w-12 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900">Silakan Pilih Mata Pelajaran</h3>
+                            <p class="mt-2 text-sm text-gray-500 max-w-sm mx-auto">Silakan pilih dari menu di atas untuk melihat histori hasil perhitungan SPK untuk mata pelajaran tersebut.</p>
+                        </div>
+                    </div>
+                @else
+                    @forelse($hasilPerMapel as $mapel => $hasil)
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-xl border border-gray-100 print:shadow-none print:border-0 print:mb-8 page-break-inside-avoid">
                         <div class="px-6 py-4 border-b border-gray-100 bg-indigo-50 print:bg-white print:border-b-2 print:border-black flex justify-between items-center">
                             <h3 class="text-lg font-bold text-indigo-900 print:text-black uppercase tracking-widest">MAPEL: {{ $mapel }}</h3>
@@ -118,7 +151,7 @@
                     </div>
                     <div class="clear-both"></div>
                 </div>
-
+                @endif
             </div>
         </div>
     </div>

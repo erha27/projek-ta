@@ -34,6 +34,7 @@ Route::middleware(['auth', 'role:staf_tu'])->group(function () {
     Route::resource('guru', \App\Http\Controllers\GuruController::class);
     Route::resource('mapel', \App\Http\Controllers\MapelController::class);
     Route::resource('kelas', \App\Http\Controllers\KelasController::class);
+    Route::get('jadwal/check-conflict', [\App\Http\Controllers\JadwalController::class, 'checkConflict'])->name('jadwal.check-conflict');
     Route::resource('jadwal', \App\Http\Controllers\JadwalController::class)->except(['index', 'show']);
 
     // Route SPK - Master Data Kriteria

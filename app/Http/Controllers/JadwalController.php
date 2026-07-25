@@ -86,6 +86,14 @@ class JadwalController extends Controller
             'jam_selesai.after' => 'Jam selesai harus lebih besar dari jam mulai.'
         ]);
 
+        // Cek kesesuaian Mapel Guru
+        $guru = \App\Models\Guru::find($request->id_guru);
+        $mapel = \App\Models\Mapel::find($request->id_mapel);
+        
+        if ($guru && $mapel && $guru->mata_pelajaran !== $mapel->nama_mapel) {
+            return redirect()->back()->withInput()->with('error', "Gagal! Guru {$guru->nama_guru} terdaftar untuk mengajar mapel {$guru->mata_pelajaran}, bukan {$mapel->nama_mapel}.");
+        }
+
         // Cek Bentrok Jadwal
         $conflict = \App\Models\JadwalMengajar::where('hari', $request->hari)
             ->where(function ($query) use ($request) {
@@ -124,6 +132,14 @@ class JadwalController extends Controller
             'jam_selesai.after' => 'Jam selesai harus lebih besar dari jam mulai.'
         ]);
 
+        // Cek kesesuaian Mapel Guru
+        $guru = \App\Models\Guru::find($request->id_guru);
+        $mapel = \App\Models\Mapel::find($request->id_mapel);
+        
+        if ($guru && $mapel && $guru->mata_pelajaran !== $mapel->nama_mapel) {
+            return redirect()->back()->withInput()->with('error', "Gagal memperbarui! Guru {$guru->nama_guru} terdaftar untuk mengajar mapel {$guru->mata_pelajaran}, bukan {$mapel->nama_mapel}.");
+        }
+
         // Cek Bentrok Jadwal
         $conflict = \App\Models\JadwalMengajar::where('hari', $request->hari)
             ->where('id_jadwal', '!=', $id)
@@ -154,5 +170,37 @@ class JadwalController extends Controller
         $jadwal->delete();
 
         return redirect()->route('jadwal.index')->with('success', 'Jadwal berhasil dihapus!');
+    }
+
+    public function checkConflict(Request $request)
+    {
+        $id_guru = $request->id_guru;
+        $id_kelas = $request->id_kelas;
+        $hari = $request->hari;
+        $jam_mulai = $request->jam_mulai;
+        $jam_selesai = $request->jam_selesai;
+
+        if (!$id_guru || !$id_kelas || !$hari || !$jam_mulai || !$jam_selesai) {
+            return response()->json(['conflict' => false]);
+        }
+
+        $conflict = \App\Models\JadwalMengajar::with(['guru', 'kelas'])
+            ->where('hari', $hari)
+            ->where(function ($query) use ($jam_mulai, $jam_selesai) {
+                $query->where('jam_mulai', '<', $jam_selesai)
+                      ->where('jam_selesai', '>', $jam_mulai);
+            })
+            ->where(function ($query) use ($id_guru, $id_kelas) {
+                $query->where('id_guru', $id_guru)
+                      ->orWhere('id_kelas', $id_kelas);
+            })->first();
+
+        if ($conflict) {
+            $conflictType = ($conflict->id_guru == $id_guru) ? 'Guru (' . $conflict->guru->nama_guru . ')' : 'Kelas (' . $conflict->kelas->nama_kelas . ')';
+            $message = "Terdeteksi bentrok dengan jadwal $conflictType pada jam " . date('H:i', strtotime($conflict->jam_mulai)) . " - " . date('H:i', strtotime($conflict->jam_selesai)) . ".";
+            return response()->json(['conflict' => true, 'message' => $message]);
+        }
+
+        return response()->json(['conflict' => false]);
     }
 }

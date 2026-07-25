@@ -1,7 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
         @php
-            $roleName = auth()->user()->role == 'staf_tu' ? 'Staf TU' : 'Kepala Sekolah';
+            $role = auth()->user()->role;
+            if ($role == 'staf_tu') $roleName = 'Staf TU';
+            elseif ($role == 'kepala_sekolah') $roleName = 'Kepala Sekolah';
+            elseif ($role == 'guru') $roleName = 'Guru';
+            else $roleName = ucfirst($role);
         @endphp
         <h2 class="font-bold text-2xl text-gray-800 leading-tight">
             {{ __('Dashboard') }} <span class="text-indigo-600">({{ $roleName }})</span>

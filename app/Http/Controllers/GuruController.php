@@ -40,9 +40,12 @@ class GuruController extends Controller
 
         // Ambil daftar unik mapel untuk dropdown filter
         $mapel_options = Guru::whereNotNull('mata_pelajaran')->where('mata_pelajaran', '!=', '')->distinct()->pluck('mata_pelajaran');
+        
+        // Ambil semua data mapel resmi untuk form tambah/edit guru
+        $all_mapels = \App\Models\Mapel::orderBy('nama_mapel', 'asc')->pluck('nama_mapel');
 
         $gurus = $query->orderBy('nama_guru', 'asc')->paginate(10)->withQueryString();
-        return view('guru.index', compact('gurus', 'mapel_options'));
+        return view('guru.index', compact('gurus', 'mapel_options', 'all_mapels'));
     }
 
     /**

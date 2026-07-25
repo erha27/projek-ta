@@ -20,14 +20,16 @@ class HistoriController extends Controller
     public function show(\Illuminate\Http\Request $request)
     {
         $periode = $request->query('periode');
+        $selectedMapel = $request->query('mapel');
         
         if (!$periode) {
             abort(404);
         }
         
-        $historis = \App\Models\Histori::with(['hasil_perangkingan.guru'])
-            ->where('periode_ajaran', $periode)
-            ->get();
+        $historisQuery = \App\Models\Histori::with(['hasil_perangkingan.guru'])
+            ->where('periode_ajaran', $periode);
+            
+        $historis = $historisQuery->get();
             
         if ($historis->isEmpty()) {
             abort(404);
@@ -35,35 +37,49 @@ class HistoriController extends Controller
         
         $tanggal_hitung = $historis->first()->tanggal_hitung;
         
-        // Kelompokkan berdasarkan mata pelajaran
-        $hasilPerMapel = [];
+        // Ambil semua mapel unik untuk dropdown
+        $mapels = [];
         foreach ($historis as $h) {
             $hasil = $h->hasil_perangkingan;
-            if (!$hasil->guru) continue; // Skip jika guru sudah terhapus permanen dari database dan relation menjadi null
+            if ($hasil && !in_array($hasil->mata_pelajaran, $mapels)) {
+                $mapels[] = $hasil->mata_pelajaran;
+            }
+        }
+        sort($mapels);
+        
+        // Kelompokkan berdasarkan mata pelajaran HANYA JIKA dipilih
+        $hasilPerMapel = [];
+        if ($selectedMapel && in_array($selectedMapel, $mapels)) {
+            foreach ($historis as $h) {
+                $hasil = $h->hasil_perangkingan;
+                if (!$hasil->guru) continue; // Skip jika guru sudah terhapus permanen dari database dan relation menjadi null
+                
+                $mapel = $hasil->mata_pelajaran;
+                
+                if ($mapel === $selectedMapel) {
+                    // Format object agar mirip dengan struktur SpkProfileMatchingService
+                    $hasilPerMapel[$mapel][] = (object)[
+                        'guru' => $hasil->guru,
+                        'total_akhir' => $hasil->nilai_akhir,
+                        'peringkat' => $hasil->peringkat,
+                        'cf' => $hasil->nilai_cf,
+                        'sf' => $hasil->nilai_sf,
+                        'pedagogik' => $hasil->nilai_pedagogik,
+                        'profesional' => $hasil->nilai_profesional,
+                        'sosial' => $hasil->nilai_sosial
+                    ];
+                }
+            }
             
-            $mapel = $hasil->mata_pelajaran;
-            
-            // Format object agar mirip dengan struktur SpkProfileMatchingService
-            $hasilPerMapel[$mapel][] = (object)[
-                'guru' => $hasil->guru,
-                'total_akhir' => $hasil->nilai_akhir,
-                'peringkat' => $hasil->peringkat,
-                'cf' => $hasil->nilai_cf,
-                'sf' => $hasil->nilai_sf,
-                'pedagogik' => $hasil->nilai_pedagogik,
-                'profesional' => $hasil->nilai_profesional,
-                'sosial' => $hasil->nilai_sosial
-            ];
+            // Urutkan ulang setiap mapel berdasarkan total_akhir secara dinamis
+            foreach ($hasilPerMapel as $mapel => &$hasilGroup) {
+                usort($hasilGroup, function($a, $b) {
+                    return $b->total_akhir <=> $a->total_akhir;
+                });
+            }
         }
         
-        // Urutkan ulang setiap mapel berdasarkan total_akhir secara dinamis
-        foreach ($hasilPerMapel as $mapel => &$hasilGroup) {
-            usort($hasilGroup, function($a, $b) {
-                return $b->total_akhir <=> $a->total_akhir;
-            });
-        }
-        
-        return view('spk.histori.show', compact('hasilPerMapel', 'periode', 'tanggal_hitung'));
+        return view('spk.histori.show', compact('hasilPerMapel', 'periode', 'tanggal_hitung', 'mapels', 'selectedMapel'));
     }
 
     public function destroy(\Illuminate\Http\Request $request)

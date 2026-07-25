@@ -123,7 +123,7 @@
                     <select id="id_guru" name="id_guru" class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm mt-1 block w-full" required>
                         <option value="">-- Pilih Guru --</option>
                         @foreach($gurus as $g)
-                            <option value="{{ $g->id_guru }}" {{ old('id_guru') == $g->id_guru ? 'selected' : '' }}>{{ $g->nama_guru }}</option>
+                            <option value="{{ $g->id_guru }}" data-mapel="{{ $g->mata_pelajaran }}" {{ old('id_guru') == $g->id_guru ? 'selected' : '' }}>{{ $g->nama_guru }}</option>
                         @endforeach
                     </select>
                     <x-input-error :messages="$errors->get('id_guru')" class="mt-2" />
@@ -178,6 +178,11 @@
                 </div>
             </div>
 
+            <!-- Dynamic Conflict Warning -->
+            <div id="conflict-warning" class="hidden mt-4 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 rounded text-sm font-medium">
+                <!-- Message goes here -->
+            </div>
+
             <div class="mt-6 flex justify-end">
                 <x-secondary-button x-on:click="$dispatch('close')">
                     Batal
@@ -189,4 +194,91 @@
             </div>
         </form>
     </x-modal>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const guruSelect = document.getElementById('id_guru');
+            const mapelSelect = document.getElementById('id_mapel');
+
+            if (guruSelect && mapelSelect) {
+                guruSelect.addEventListener('change', function() {
+                    const selectedOption = this.options[this.selectedIndex];
+                    const guruMapel = selectedOption.getAttribute('data-mapel');
+                    
+                    if (guruMapel) {
+                        for (let i = 0; i < mapelSelect.options.length; i++) {
+                            // Enable only if text matches or it's the empty placeholder option
+                            if (mapelSelect.options[i].text === guruMapel || mapelSelect.options[i].value === "") {
+                                mapelSelect.options[i].disabled = false;
+                                if (mapelSelect.options[i].text === guruMapel) {
+                                    mapelSelect.selectedIndex = i;
+                                }
+                            } else {
+                                mapelSelect.options[i].disabled = true;
+                            }
+                        }
+                    } else {
+                        mapelSelect.selectedIndex = 0;
+                        for (let i = 0; i < mapelSelect.options.length; i++) {
+                            mapelSelect.options[i].disabled = false;
+                        }
+                    }
+                });
+            }
+
+            // Real-time Conflict Check
+            const inputs = [
+                document.getElementById('id_guru'),
+                document.getElementById('id_kelas'),
+                document.getElementById('hari'),
+                document.getElementById('jam_mulai'),
+                document.getElementById('jam_selesai')
+            ];
+            
+            const submitBtn = document.querySelector('form[action="{{ route('jadwal.store') }}"] button[type="submit"]');
+            const warningDiv = document.getElementById('conflict-warning');
+
+            function checkConflict() {
+                const id_guru = document.getElementById('id_guru').value;
+                const id_kelas = document.getElementById('id_kelas').value;
+                const hari = document.getElementById('hari').value;
+                const jam_mulai = document.getElementById('jam_mulai').value;
+                const jam_selesai = document.getElementById('jam_selesai').value;
+
+                if (id_guru && id_kelas && hari && jam_mulai && jam_selesai) {
+                    fetch(`{{ route('jadwal.check-conflict') }}?id_guru=${id_guru}&id_kelas=${id_kelas}&hari=${hari}&jam_mulai=${jam_mulai}&jam_selesai=${jam_selesai}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.conflict) {
+                                warningDiv.innerHTML = data.message;
+                                warningDiv.classList.remove('hidden');
+                                submitBtn.disabled = true;
+                                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                            } else {
+                                warningDiv.classList.add('hidden');
+                                warningDiv.innerHTML = '';
+                                submitBtn.disabled = false;
+                                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                            }
+                        })
+                        .catch(err => console.error(err));
+                } else {
+                    warningDiv.classList.add('hidden');
+                    warningDiv.innerHTML = '';
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+
+            inputs.forEach(input => {
+                if (input) {
+                    input.addEventListener('change', checkConflict);
+                    // For text/time inputs, listen to input event as well
+                    if (input.type === 'time') {
+                        input.addEventListener('input', checkConflict);
+                    }
+                }
+            });
+        });
+    </script>
 </x-app-layout>

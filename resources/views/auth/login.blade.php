@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login - SPK Penempatan Guru</title>
+    <title>Login - SIAK SMPN 2 CIBINONG</title>
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
@@ -28,11 +28,11 @@
     <div class="w-full max-w-md relative z-10">
         <!-- Logo / Title -->
         <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/5 backdrop-blur-md border border-white/10 shadow-2xl mb-4">
-                <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            <div class="inline-flex items-center justify-center w-24 h-24 bg-white rounded-full shadow-2xl mb-4 overflow-hidden border-2 border-white/20 p-1">
+                <img src="{{ asset('images/logo-smpn2.png') }}" alt="Logo SMPN 2 Cibinong" class="w-full h-full object-contain rounded-full">
             </div>
-            <h1 class="text-3xl font-bold text-white tracking-wider">SPK GURU</h1>
-            <p class="text-gray-400 mt-2 text-sm">Sistem Pendukung Keputusan Penempatan Guru</p>
+            <h1 class="text-3xl font-bold text-white tracking-wider">SIAK SMPN 2 CIBINONG</h1>
+            <p class="text-gray-400 mt-2 text-sm">Sistem Informasi Akademik & Penempatan Guru</p>
         </div>
 
         <!-- Login Form -->

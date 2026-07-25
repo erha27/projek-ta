@@ -20,7 +20,11 @@
                         <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150 group">
                             <div class="flex items-center space-x-2">
                                 @php
-                                    $roleName = Auth::user()->role == 'staf_tu' ? 'Staf TU' : 'Kepala Sekolah';
+                                    $role = Auth::user()->role;
+                                    if ($role == 'staf_tu') $roleName = 'Staf TU';
+                                    elseif ($role == 'kepala_sekolah') $roleName = 'Kepala Sekolah';
+                                    elseif ($role == 'guru') $roleName = 'Guru';
+                                    else $roleName = ucfirst($role);
                                 @endphp
                                 <div class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold">
                                     {{ substr($roleName, 0, 1) }}

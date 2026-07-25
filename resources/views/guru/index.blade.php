@@ -169,8 +169,13 @@
 
                 <!-- Mata Pelajaran -->
                 <div>
-                    <x-input-label for="mata_pelajaran" value="Mata Pelajaran (Opsional)" />
-                    <x-text-input id="mata_pelajaran" name="mata_pelajaran" type="text" class="mt-1 block w-full" :value="old('mata_pelajaran')" placeholder="Contoh: Matematika" />
+                    <x-input-label for="mata_pelajaran" value="Mata Pelajaran" />
+                    <select id="mata_pelajaran" name="mata_pelajaran" class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm mt-1 block w-full">
+                        <option value="">-- Pilih Mata Pelajaran --</option>
+                        @foreach($all_mapels as $mapel)
+                            <option value="{{ $mapel }}" {{ old('mata_pelajaran') == $mapel ? 'selected' : '' }}>{{ $mapel }}</option>
+                        @endforeach
+                    </select>
                     <x-input-error :messages="$errors->get('mata_pelajaran')" class="mt-2" />
                 </div>
 
@@ -260,7 +265,12 @@
                 <!-- Mata Pelajaran -->
                 <div>
                     <x-input-label for="edit_mata_pelajaran" value="Mata Pelajaran (Opsional)" />
-                    <x-text-input id="edit_mata_pelajaran" name="mata_pelajaran" type="text" class="mt-1 block w-full" placeholder="Contoh: Matematika" />
+                    <select id="edit_mata_pelajaran" name="mata_pelajaran" class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm mt-1 block w-full">
+                        <option value="">-- Pilih Mata Pelajaran --</option>
+                        @foreach($all_mapels as $mapel)
+                            <option value="{{ $mapel }}">{{ $mapel }}</option>
+                        @endforeach
+                    </select>
                 </div>
 
                 <!-- Status Pegawai -->
